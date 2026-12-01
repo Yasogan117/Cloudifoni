@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { isAdmin } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
@@ -9,14 +9,15 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: "Invalid access key" }, { status: 401 });
   }
   try {
+    const db = getDb();
     const [enquiries, subscribers, events, enquiryCount, subscriberCount, eventCount] =
       await Promise.all([
-        db.enquiry.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
-        db.subscriber.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
-        db.recoveryEvent.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
-        db.enquiry.count(),
-        db.subscriber.count(),
-        db.recoveryEvent.count(),
+        db.orm.public.Enquiry.orderBy((e) => e.createdAt.desc()).limit(50).all(),
+        db.orm.public.Subscriber.orderBy((s) => s.createdAt.desc()).limit(100).all(),
+        db.orm.public.RecoveryEvent.orderBy((e) => e.createdAt.desc()).limit(30).all(),
+        db.orm.public.Enquiry.aggregate((a) => ({ total: a.count() })).then((r) => r.total),
+        db.orm.public.Subscriber.aggregate((a) => ({ total: a.count() })).then((r) => r.total),
+        db.orm.public.RecoveryEvent.aggregate((a) => ({ total: a.count() })).then((r) => r.total),
       ]);
     return NextResponse.json({
       ok: true,

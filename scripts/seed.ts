@@ -2,9 +2,16 @@
  * Seeds the Cloudifoni database with sample recovery events so the
  * live feed and admin console have realistic data on first visit.
  */
-import { PrismaClient } from "@prisma/client";
+import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
+import type { Contract } from "../src/prisma/contract.js";
+import contractJson from "../src/prisma/contract.json" with { type: "json" };
 
-const db = new PrismaClient();
+const db = postgres({
+  contract: contractFromJson<Contract>(contractJson),
+  url: process.env["DATABASE_URL"]!,
+});
+const orm = db.orm.public;
 
 const EVENTS: Array<{
   scenario: string;
@@ -109,31 +116,31 @@ const EVENTS: Array<{
 ];
 
 async function main() {
-  const existing = await db.recoveryEvent.count();
+  const { total: existing } = await orm.RecoveryEvent.aggregate((a) => ({
+    total: a.count(),
+  }));
   if (existing > 0) {
     console.log(`Recovery events already present (${existing}) — skipping seed.`);
     return;
   }
   const now = Date.now();
   for (const e of EVENTS) {
-    await db.recoveryEvent.create({
-      data: {
-        scenario: e.scenario,
-        severity: e.severity,
-        summary: e.summary,
-        plan: JSON.stringify(e.steps),
-        rtoMinutes: e.rtoMinutes,
-        rpoMinutes: e.rpoMinutes,
-        createdAt: new Date(now - e.hoursAgo * 3600 * 1000),
-      },
+    await orm.RecoveryEvent.create({
+      scenario: e.scenario,
+      severity: e.severity,
+      summary: e.summary,
+      plan: JSON.stringify(e.steps),
+      rtoMinutes: e.rtoMinutes,
+      rpoMinutes: e.rpoMinutes,
+      createdAt: new Date(now - e.hoursAgo * 3600 * 1000),
     });
   }
   console.log(`Seeded ${EVENTS.length} recovery events.`);
 }
 
 main()
+  .then(() => process.exit(0))
   .catch((err) => {
     console.error(err);
     process.exit(1);
-  })
-  .finally(() => db.$disconnect());
+  });
