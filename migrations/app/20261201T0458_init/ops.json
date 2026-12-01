@@ -1,0 +1,214 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Enquiry",
+    "label": "Create table \"Enquiry\"",
+    "summary": "Creates table \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Enquiry\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Enquiry\"",
+        "sql": "CREATE TABLE \"public\".\"Enquiry\" (\n  \"company\" text,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"message\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"phone\" text,\n  \"service\" text,\n  \"status\" text DEFAULT 'new' NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Enquiry\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Enquiry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.RecoveryEvent",
+    "label": "Create table \"RecoveryEvent\"",
+    "summary": "Creates table \"RecoveryEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RecoveryEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RecoveryEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RecoveryEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RecoveryEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RecoveryEvent\"",
+        "sql": "CREATE TABLE \"public\".\"RecoveryEvent\" (\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"plan\" text NOT NULL,\n  \"rpoMinutes\" int4 NOT NULL,\n  \"rtoMinutes\" int4 NOT NULL,\n  \"scenario\" text NOT NULL,\n  \"severity\" text NOT NULL,\n  \"source\" text DEFAULT 'console' NOT NULL,\n  \"summary\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RecoveryEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RecoveryEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RecoveryEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Subscriber",
+    "label": "Create table \"Subscriber\"",
+    "summary": "Creates table \"Subscriber\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Subscriber"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Subscriber\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Subscriber\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Subscriber\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Subscriber\"",
+        "sql": "CREATE TABLE \"public\".\"Subscriber\" (\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Subscriber\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Subscriber\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Subscriber\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Subscriber.Subscriber_email_key",
+    "label": "Create index \"Subscriber_email_key\" on \"Subscriber\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Subscriber_email_key",
+        "table": "Subscriber"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Subscriber_email_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Subscriber_email_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Subscriber_email_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Subscriber_email_key\"",
+        "sql": "CREATE UNIQUE INDEX \"Subscriber_email_key\" ON \"public\".\"Subscriber\" (\"email\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Subscriber_email_key\" exists on \"Subscriber\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Subscriber_email_key\"",
+          "i",
+          "I",
+          "\"public\".\"Subscriber\"",
+          "btree",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  }
+]

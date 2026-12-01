@@ -1,13 +1,8 @@
-import { PrismaClient } from '@prisma/client'
+import service from "../../service.mjs";
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
+// On Compute the client comes from the service's database dependency; the
+// URL it connects through arrives from service.load(), never from .env.
+// service.load() caches its result, so a call per request is safe.
+export function getDb() {
+  return service.load().db.client;
 }
-
-export const db =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: ['query'],
-  })
-
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db

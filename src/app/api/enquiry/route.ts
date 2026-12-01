@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +15,7 @@ const enquirySchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const db = getDb();
     const body = await req.json();
     const parsed = enquirySchema.safeParse(body);
     if (!parsed.success) {
@@ -24,15 +25,13 @@ export async function POST(req: NextRequest) {
       );
     }
     const d = parsed.data;
-    const enquiry = await db.enquiry.create({
-      data: {
-        name: d.name,
-        email: d.email,
-        phone: d.phone || null,
-        company: d.company || null,
-        service: d.service || null,
-        message: d.message,
-      },
+    const enquiry = await db.orm.public.Enquiry.create({
+      name: d.name,
+      email: d.email,
+      phone: d.phone || null,
+      company: d.company || null,
+      service: d.service || null,
+      message: d.message,
     });
     return NextResponse.json({ ok: true, id: enquiry.id });
   } catch (error) {

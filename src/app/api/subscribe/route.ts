@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +10,7 @@ const schema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const db = getDb();
     const body = await req.json();
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
@@ -19,10 +20,11 @@ export async function POST(req: NextRequest) {
       );
     }
     const email = parsed.data.email.toLowerCase();
-    await db.subscriber.upsert({
-      where: { email },
-      update: {},
-      create: { email },
+    // The old upsert with an empty update branch: insert the email, and do
+    // nothing when a subscriber with it already exists (atomic ON CONFLICT).
+    await db.orm.public.Subscriber.createAndCount([{ email }], {
+      onConflict: "skip",
+      conflictOn: ["email"],
     });
     return NextResponse.json({ ok: true });
   } catch (error) {

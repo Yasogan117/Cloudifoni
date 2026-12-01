@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import ZAI from "z-ai-web-dev-sdk";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { buildFallbackPlan, parsePlan, PLAN_SYSTEM_PROMPT, type RecoveryPlan } from "@/lib/recovery";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +12,7 @@ const schema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const db = getDb();
     const body = await req.json();
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
@@ -42,16 +43,14 @@ export async function POST(req: NextRequest) {
       plan = buildFallbackPlan(scenario);
     }
 
-    const event = await db.recoveryEvent.create({
-      data: {
-        scenario,
-        severity: plan.severity,
-        summary: plan.summary,
-        plan: JSON.stringify(plan.steps),
-        rtoMinutes: plan.rtoMinutes,
-        rpoMinutes: plan.rpoMinutes,
-        source: "console",
-      },
+    const event = await db.orm.public.RecoveryEvent.create({
+      scenario,
+      severity: plan.severity,
+      summary: plan.summary,
+      plan: JSON.stringify(plan.steps),
+      rtoMinutes: plan.rtoMinutes,
+      rpoMinutes: plan.rpoMinutes,
+      source: "console",
     });
 
     return NextResponse.json({ ok: true, plan, eventId: event.id });
